@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>TransCarga — Fretes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0d0f14;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: #161a23;
+      border-bottom: 1px solid #222736;
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-logo {
+      font-family: 'Russo One', sans-serif;
+      font-size: 22px;
+      color: #f97316;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+
+    .user-badge {
+      background: #1e2435;
+      border: 1px solid #2a3148;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .user-badge strong { color: #f97316; }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid #2a3148;
+      border-radius: 8px;
+      padding: 7px 16px;
+      color: #6b7280;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover { border-color: #ef4444; color: #ef4444; }
+
+    /* ── CONTEÚDO ── */
+    .main-content {
+      padding: 36px 32px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-family: 'Russo One', sans-serif;
+      font-size: 22px;
+      color: #e2e8f0;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+
+    .page-sub { color: #6b7280; font-size: 13px; }
+
+    /* ── BOTÕES ── */
+    .btn-novo {
+      background: #f97316;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-family: 'Russo One', sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .btn-novo:hover { background: #ea6c0e; }
+
+    .btn-edit {
+      background: #f9731620;
+      color: #f97316;
+      border: 1px solid #f9731630;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-edit:hover { background: #f97316; color: #fff; }
+
+    .btn-danger {
+      background: #ef444420;
+      color: #ef4444;
+      border: 1px solid #ef444430;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-danger:hover { background: #ef4444; color: #fff; }
+
+    /* ── TABELA ── */
+    .table-card {
+      background: #161a23;
+      border: 1px solid #222736;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      padding: 16px 20px;
+      border-bottom: 1px solid #222736;
+    }
+
+    .table-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: #1e2435;
+      border-bottom: 1px solid #222736;
+    }
+
+    tbody tr { border-bottom: 1px solid #222736; transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #1e2435; }
+    tbody td { padding: 14px 16px; font-size: 14px; color: #94a3b8; }
+
+    .td-id { color: #4b5563; font-size: 13px; }
+    .td-actions { display: flex; gap: 8px; }
+
+    /* ── EMPTY ── */
+    .empty-state {
+      text-align: center;
+      padding: 56px 32px;
+      color: #6b7280;
+    }
+
+    .empty-icon { font-size: 36px; margin-bottom: 12px; }
+    .empty-text { font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <a href="/fretes" class="topbar-logo">TransCarga</a>
+    <div class="topbar-right">
+      <div class="user-badge">Logado como <strong th:text="${usuarioLogado}"></strong></div>
+      <a href="/logout" class="btn-logout">Sair</a>
+    </div>
+  </div>
+
+  <div class="main-content">
+
+    <div class="page-header">
+      <div>
+        <div class="page-title">Fretes Cadastrados</div>
+        <div class="page-sub">Gerencie todos os fretes do sistema</div>
+      </div>
+      <a href="/fretes/novo" class="btn-novo">+ Novo Frete</a>
+    </div>
+
+    <div class="table-card">
+      <div class="table-toolbar">
+        <span class="table-label">Lista de Fretes</span>
+      </div>
+
+      <div class="empty-state" th:if="${#lists.isEmpty(fretes)}">
+        <div class="empty-icon">📦</div>
+        <div class="empty-text">Nenhum frete cadastrado ainda.</div>
+      </div>
+
+      <table th:if="${!#lists.isEmpty(fretes)}">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Destino</th>
+            <th>Peso (kg)</th>
+            <th>Transportadora</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="frete : ${fretes}">
+            <td class="td-id" th:text="'#' + ${frete.id}"></td>
+            <td th:text="${frete.destino}"></td>
+            <td th:text="${frete.peso}"></td>
+            <td th:text="${frete.transportadora}"></td>
+            <td>
+              <div class="td-actions">
+                <a th:href="@{/fretes/editar/{id}(id=${frete.id})}" class="btn-edit">Editar</a>
+                <a th:href="@{/fretes/excluir/{id}(id=${frete.id})}" class="btn-danger">Excluir</a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</body>
+</html>
